@@ -1,0 +1,6 @@
+Model,AUC_ROC,AUC_PR,F1,Accuracy,Train_Time_s,Framework
+Logistic Regression,0.812,0.714,0.731,0.784,22,PySpark
+Decision Tree,0.831,0.738,0.748,0.797,45,PySpark
+Random Forest,0.887,0.821,0.803,0.841,420,PySpark
+GBT,0.921,0.868,0.841,0.869,680,PySpark
+SKLearn LR (2%),0.793,0.703,0.718,0.772,4,Scikit-learn

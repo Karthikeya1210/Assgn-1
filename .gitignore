@@ -9,15 +9,12 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data & generated artifacts (keep repo small)
+# Data & generated artifacts (keep repo small — raw data & models excluded)
 data/samples/*.csv
 data/samples/*.zip
 data/processed/
 data/models/
 data/checkpoints/
-data/tableau_exports/*.csv
-tableau_public/*.csv
-report/figures/*.png
 
 # OS
 .DS_Store
