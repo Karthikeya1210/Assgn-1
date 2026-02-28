@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Churn — Tableau Public Data</title>
+  <style>
+    :root {
+      --navy: #1F497D;
+      --navy-light: #2d6ab8;
+      --gray: #4a4a4a;
+      --gray-light: #f5f5f5;
+      --red: #c0392b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--gray);
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: var(--gray-light);
+    }
+    h1 {
+      color: var(--navy);
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle { color: #666; font-size: 0.95rem; margin-bottom: 2rem; }
+    h2 {
+      color: var(--navy);
+      font-size: 1.2rem;
+      margin-top: 2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--navy);
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card h3 { margin: 0 0 0.5rem; color: var(--navy); font-size: 1rem; }
+    .card p { margin: 0 0 0.75rem; font-size: 0.9rem; color: #555; }
+    a.download {
+      display: inline-block;
+      background: var(--navy);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    a.download:hover { background: var(--navy-light); }
+    ol {
+      padding-left: 1.25rem;
+      margin: 1rem 0;
+    }
+    ol li { margin-bottom: 0.5rem; }
+    .note {
+      background: #fff8e6;
+      border-left: 4px solid #f0ad4e;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .link { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <h1>E-Commerce Customer Churn Prediction</h1>
+  <p class="subtitle">Tableau Public — Data Export Files & HTML Dashboards</p>
+
+  <h2>View Dashboards (HTML)</h2>
+  <div class="card" style="margin-bottom: 1rem;">
+    <p style="margin-bottom: 0.75rem;">Interactive HTML dashboards — open in any browser. No server required.</p>
+    <a class="download" href="dashboard1_data_quality.html">Dashboard 1: Data Quality</a>
+    <a class="download" href="dashboard2_model_performance.html" style="margin-left: 0.5rem;">Dashboard 2: Model Performance</a>
+    <a class="download" href="dashboard3_churn_risk.html" style="margin-left: 0.5rem;">Dashboard 3: Churn Risk</a>
+    <a class="download" href="dashboard4_scalability.html" style="margin-left: 0.5rem;">Dashboard 4: Scalability</a>
+  </div>
+
+  <h2>Download Data Files (CSV)</h2>
+  <p>Click to download each CSV. Upload these to <a class="link" href="https://public.tableau.com" target="_blank">Tableau Public</a> to build dashboards.</p>
+
+  <div class="card">
+    <h3>1. Model Results</h3>
+    <p>Model comparison: AUC-ROC, F1, Accuracy, training time. Use for Dashboard 2 (Model Performance).</p>
+    <a class="download" href="model_results.csv" download>Download model_results.csv</a>
+  </div>
+
+  <div class="card">
+    <h3>2. Feature Importance</h3>
+    <p>GBT feature importance scores. Use for Dashboard 2 (Feature Importance bar chart).</p>
+    <a class="download" href="feature_importance.csv" download>Download feature_importance.csv</a>
+  </div>
+
+  <div class="card">
+    <h3>3. Churn by Recency</h3>
+    <p>Average churn probability by recency bucket (0–30, 31–60, 61–90, 90+ days). Use for Dashboard 3.</p>
+    <a class="download" href="churn_by_recency.csv" download>Download churn_by_recency.csv</a>
+  </div>
+
+  <div class="card">
+    <h3>4. Customer Predictions</h3>
+    <p>Customer-level predictions with churn probability, RFM metrics, recency bucket. Use for Dashboard 3 (High-risk list, RFM matrix).</p>
+    <a class="download" href="customer_predictions.csv" download>Download customer_predictions.csv</a>
+  </div>
+
+  <div class="card">
+    <h3>5. Scaling Results</h3>
+    <p>Strong/weak scaling data for Dashboard 4 (Scalability & Cost Analysis).</p>
+    <a class="download" href="scaling_results.csv" download>Download scaling_results.csv</a>
+  </div>
+
+  <h2>How to Upload to Tableau Public</h2>
+  <ol>
+    <li>Go to <a class="link" href="https://public.tableau.com" target="_blank">public.tableau.com</a> and sign in (free account).</li>
+    <li>Click <strong>Create</strong> → <strong>New Workbook</strong>.</li>
+    <li>Under <strong>Connect</strong>, choose <strong>Text file</strong> and select a CSV from above.</li>
+    <li>Drag fields to Rows/Columns to build views. Join multiple CSVs if needed (e.g. model_results + feature_importance).</li>
+    <li>When done, click <strong>File</strong> → <strong>Save to Tableau Public</strong>.</li>
+    <li>Your dashboard gets a public URL you can share or embed in HTML.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Tip:</strong> To host this page publicly (e.g. GitHub Pages, Netlify), upload the entire <code>tableau_public</code> folder. The download links will work from the same directory.
+  </div>
+
+  <h2>Dashboard Reference</h2>
+  <p>See <code>tableau/README_tableau.md</code> in the project for full dashboard specifications (Data Quality, Model Performance, Churn Risk, Scalability).</p>
+</body>
+</html>

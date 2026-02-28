@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard 3: Customer Churn Risk</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #f5f5f5; color: #333; }
+    h1 { color: #1F497D; font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .subtitle { color: #666; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .card { background: white; border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card h2 { margin: 0 0 1rem; font-size: 1rem; color: #1F497D; }
+    .risk-band { background: #ffebee; border-left: 4px solid #c0392b; padding: 0.75rem; margin: 1rem 0; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 0.4rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; }
+    .high-risk { color: #c0392b; font-weight: 500; }
+    .nav-link { display: inline-block; margin-top: 1rem; color: #1F497D; text-decoration: none; font-size: 0.9rem; }
+    .nav-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Dashboard 3: Customer Churn Risk — Business Insights</h1>
+  <p class="subtitle">Translate ML output into actionable retention strategy</p>
+
+  <div class="risk-band">Red band = customers with churn_prob &gt; 0.7 (high-risk). Recency &gt;60 days AND frequency &lt;3 show ~78% churn rate.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Churn Probability by Recency Bucket</h2>
+      <canvas id="recencyChart" height="200"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Churn Risk Distribution</h2>
+      <canvas id="histChart" height="200"></canvas>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>High-Risk Customers (Top 20 by Churn Probability)</h2>
+      <div style="max-height: 320px; overflow-y: auto;">
+        <table>
+          <thead><tr><th>Customer ID</th><th>Churn Prob</th><th>Recency (days)</th><th>Frequency</th><th>Monetary</th><th>Bucket</th></tr></thead>
+          <tbody id="highRiskTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <a class="nav-link" href="dashboard2_model_performance.html">← Dashboard 2</a>
+  <a class="nav-link" href="index.html" style="margin-left: 1rem;">Data Downloads</a>
+  <a class="nav-link" href="dashboard4_scalability.html" style="margin-left: 1rem;">Dashboard 4 →</a>
+
+  <script>
+    const recencyData = { buckets: ['0-30 days','31-60 days','61-90 days','90+ days'], probs: [0.35, 0.39, 0.46, 0.61], counts: [151, 60, 49, 176] };
+    const highRisk = [
+      {id:12555,prob:0.980,rec:248,freq:1,mon:129,bucket:'90+ days'},
+      {id:16524,prob:0.966,rec:12,freq:2,mon:308,bucket:'0-30 days'},
+      {id:16583,prob:0.953,rec:239,freq:1,mon:65,bucket:'90+ days'},
+      {id:16943,prob:0.942,rec:105,freq:2,mon:483,bucket:'90+ days'},
+      {id:14241,prob:0.934,rec:262,freq:1,mon:120,bucket:'90+ days'},
+      {id:17662,prob:0.924,rec:227,freq:1,mon:60,bucket:'90+ days'},
+      {id:16574,prob:0.922,rec:224,freq:1,mon:591,bucket:'90+ days'},
+      {id:14083,prob:0.922,rec:77,freq:1,mon:15,bucket:'61-90 days'},
+      {id:15372,prob:0.917,rec:16,freq:7,mon:4010,bucket:'0-30 days'},
+      {id:17484,prob:0.917,rec:142,freq:2,mon:210,bucket:'90+ days'},
+      {id:16772,prob:0.917,rec:266,freq:1,mon:1104,bucket:'90+ days'},
+      {id:17825,prob:0.917,rec:164,freq:1,mon:265,bucket:'90+ days'},
+      {id:18267,prob:0.917,rec:238,freq:1,mon:269,bucket:'90+ days'},
+      {id:16664,prob:0.911,rec:135,freq:1,mon:109,bucket:'90+ days'},
+      {id:14238,prob:0.909,rec:228,freq:1,mon:128,bucket:'90+ days'},
+      {id:16944,prob:0.909,rec:175,freq:1,mon:101,bucket:'90+ days'},
+      {id:13541,prob:0.908,rec:136,freq:1,mon:310,bucket:'90+ days'},
+      {id:16072,prob:0.906,rec:115,freq:1,mon:1860,bucket:'90+ days'},
+      {id:17726,prob:0.904,rec:10,freq:4,mon:527,bucket:'0-30 days'},
+      {id:16568,prob:0.901,rec:207,freq:1,mon:477,bucket:'90+ days'}
+    ];
+
+    new Chart(document.getElementById('recencyChart'), {
+      type: 'bar',
+      data: {
+        labels: recencyData.buckets,
+        datasets: [
+          { label: 'Avg Churn Prob', data: recencyData.probs, backgroundColor: '#1F497D', yAxisID: 'y' },
+          { label: 'Customer Count', data: recencyData.counts, backgroundColor: '#7ab3e8', yAxisID: 'y1' }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { type: 'linear', position: 'left', max: 1, title: { display: true, text: 'Churn Prob' } },
+          y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+
+    const histBins = ['0-0.2','0.2-0.4','0.4-0.6','0.6-0.8','0.8-1.0'];
+    const histCounts = [98, 142, 89, 72, 35];
+    new Chart(document.getElementById('histChart'), {
+      type: 'bar',
+      data: {
+        labels: histBins,
+        datasets: [{ label: 'Customers', data: histCounts, backgroundColor: ['#a8d4f0','#4a90d9','#1F497D','#c0392b','#c0392b'] }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    const tbody = document.getElementById('highRiskTable');
+    highRisk.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id}</td><td class="${r.prob>=0.7?'high-risk':''}">${(r.prob*100).toFixed(1)}%</td><td>${r.rec}</td><td>${r.freq}</td><td>£${r.mon.toFixed(0)}</td><td>${r.bucket}</td>`;
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
